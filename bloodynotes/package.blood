@@ -13,5 +13,10 @@ Package {
             c_flags: ["-DUNICODE", "-D_UNICODE"]
             libs: ["user32", "gdi32", "shell32", "comdlg32", "comctl32", "ole32", "uuid"]
         }
+        linux: Link {
+            c_sources: ["linux/notes.c"]
+            c_flags: ["-std=c11", "-D_GNU_SOURCE"]
+            libs: ["pthread"]
+        }
     } }
 }

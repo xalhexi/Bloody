@@ -18,7 +18,14 @@ pub fn main() -> u8 {
         }
         let state = State.start()
         let data = std.sys.Env.var("APPDATA") ?? ""
-        if !data.is_empty() { state.load_config("$data\\Bloodynotes") }
+        if !data.is_empty() {
+            state.load_config("$data\\Bloodynotes")
+        } else {
+            let xdg = std.sys.Env.var("XDG_CONFIG_HOME") ?? ""
+            let home = std.sys.Env.var("HOME") ?? ""
+            if !xdg.is_empty() { state.load_config("$xdg/bloodynotes") }
+            else if !home.is_empty() { state.load_config("$home/.config/bloodynotes") }
+        }
         if state.single && !fresh && !timing {
             let list = ""
             for f in files {

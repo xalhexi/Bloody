@@ -1,0 +1,51 @@
+name: Build Linux (Bloodynotes)
+
+on:
+  push:
+    branches: [main, master, linux]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-bloodynotes-linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Linux GUI & build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential clang pkg-config curl ca-certificates tar xz-utils \
+            libfreetype-dev libharfbuzz-dev libfontconfig1-dev \
+            libwayland-dev libxkbcommon-dev libxcb1-dev libxcb-randr0-dev \
+            libdbus-1-dev libvulkan-dev zenity
+
+      - name: Syntax-check linux/notes.c
+        run: |
+          clang -std=c11 -Wall -Wextra -Werror -pthread -c bloodynotes/linux/notes.c -o /tmp/notes.o
+
+      - name: Install Blood 0.0.26
+        run: |
+          mkdir -p "$HOME/.local/bin"
+          curl -fsSL "https://github.com/anomalyco/blood/releases/download/v0.0.26/blood-0.0.26-linux-x86_64.tar.gz" -o /tmp/blood.tar.gz
+          tar -xzf /tmp/blood.tar.gz -C /tmp
+          find /tmp -maxdepth 3 -type f -name blood -exec cp {} "$HOME/.local/bin/blood" \;
+          chmod +x "$HOME/.local/bin/blood"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/blood" --version
+
+      - name: Build Bloodynotes & .deb package
+        run: |
+          chmod +x build-linux.sh
+          ./build-linux.sh
+
+      - name: Upload Linux artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: bloodynotes-linux-amd64
+          path: |
+            dist-linux/bloodynotes
+            dist-linux/*.deb
+          if-no-files-found: warn

@@ -86,18 +86,42 @@ pub fn font_name(n: u64) -> str {
 }
 
 fn register_font(mut sh: ui.Window, n: u64) -> bool needs { ui.WindowHost, std.sys.Host } {
-    let files = match n {
-        1 => "CascadiaMono.ttf|CascadiaMono.ttf|CascadiaMonoItalic.ttf|CascadiaMonoItalic.ttf"
-        2 => "cour.ttf|courbd.ttf|couri.ttf|courbi.ttf"
-        3 => "lucon.ttf|lucon.ttf|lucon.ttf|lucon.ttf"
-        _ => "consola.ttf|consolab.ttf|consolai.ttf|consolaz.ttf"
+    let windows = std.sys.Env.var("WINDIR") ?? ""
+    if !windows.is_empty() {
+        let files = match n {
+            1 => "CascadiaMono.ttf|CascadiaMono.ttf|CascadiaMonoItalic.ttf|CascadiaMonoItalic.ttf"
+            2 => "cour.ttf|courbd.ttf|couri.ttf|courbi.ttf"
+            3 => "lucon.ttf|lucon.ttf|lucon.ttf|lucon.ttf"
+            _ => "consola.ttf|consolab.ttf|consolai.ttf|consolaz.ttf"
+        }
+        let face: u8 = ui.FACE_USER
+        let ok = true
+        for file in files.split("|") {
+            let weight: u8 = if face == ui.FACE_USER + 1 || face == ui.FACE_USER + 3 { 3 } else { 0 }
+            if !sh.font(face, "$windows\\Fonts\\$file", weight) { ok = false }
+            face += 1
+        }
+        return ok
     }
-    let windows = std.sys.Env.var("WINDIR") ?? "C:\\Windows"
-    let face: u8 = ui.FACE_USER
+    let linux_paths = [
+        "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationMono-Regular.ttf",
+        "/usr/share/fonts/truetype/ubuntu/UbuntuMono-R.ttf",
+        "/usr/share/fonts/truetype/noto/NotoSansMono-Regular.ttf",
+    ]
+    let chosen = ""
+    for p in linux_paths {
+        if sh.font(ui.FACE_USER, p, 0) {
+            chosen = p
+            break
+        }
+    }
+    if chosen.is_empty() { return false }
     let ok = true
-    for file in files.split("|") {
+    let face: u8 = ui.FACE_USER + 1
+    while face <= ui.FACE_USER + 3 {
         let weight: u8 = if face == ui.FACE_USER + 1 || face == ui.FACE_USER + 3 { 3 } else { 0 }
-        if !sh.font(face, "$windows\\Fonts\\$file", weight) { ok = false }
+        if !sh.font(face, chosen, weight) { ok = false }
         face += 1
     }
     ok
