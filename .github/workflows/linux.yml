@@ -28,13 +28,12 @@ jobs:
 
       - name: Install Blood 0.0.26
         run: |
-          mkdir -p "$HOME/.local/bin"
+          mkdir -p "$HOME/.blood/default"
           curl -fsSL "https://github.com/anomalyco/blood/releases/download/v0.0.26/blood-0.0.26-linux-x86_64.tar.gz" -o /tmp/blood.tar.gz
-          tar -xzf /tmp/blood.tar.gz -C /tmp
-          find /tmp -maxdepth 3 -type f -name blood -exec cp {} "$HOME/.local/bin/blood" \;
-          chmod +x "$HOME/.local/bin/blood"
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-          "$HOME/.local/bin/blood" --version
+          tar -xzf /tmp/blood.tar.gz -C "$HOME/.blood/default"
+          chmod +x "$HOME/.blood/default/blood" "$HOME/.blood/default/blood-dev"
+          echo "$HOME/.blood/default" >> "$GITHUB_PATH"
+          "$HOME/.blood/default/blood" --version
 
       - name: Build Bloodynotes & .deb package
         run: |
