@@ -48,17 +48,24 @@ jobs:
 
       - name: Build Bloodynotes & .deb package (with wgpu-native v29)
         run: |
-          printf '#!/bin/sh\nexec clang -DUI_LINUX_HAS_WGPU=1 -I/usr/local/include -L/usr/local/lib -Wl,-rpath,/usr/local/lib "$@"\n' > /tmp/wgpu-clang
+          mkdir -p dist-linux
+          sudo apt-get install -y --no-install-recommends clang-19 >/dev/null 2>&1 || true
+          CC_BIN="$(command -v clang-19 || command -v clang)"
+          "$CC_BIN" --version | tee dist-linux/build.log
+          printf '#!/bin/sh\nexec "%s" -Wno-unused-command-line-argument -DUI_LINUX_HAS_WGPU=1 -I/usr/local/include -L/usr/local/lib -Wl,-rpath,/usr/local/lib "$@"\n' "$CC_BIN" > /tmp/wgpu-clang
           chmod +x /tmp/wgpu-clang
           chmod +x build-linux.sh
-          BLOOD_CC=/tmp/wgpu-clang ./build-linux.sh
-          ldd dist-linux/bloodynotes | grep -E "wgpu|vulkan|wayland|xcb|freetype|harfbuzz" || true
+          set -o pipefail
+          BLOOD_CC=/tmp/wgpu-clang ./build-linux.sh 2>&1 | tee -a dist-linux/build.log
+          ldd dist-linux/bloodynotes | grep -E "wgpu|vulkan|wayland|xcb|freetype|harfbuzz" | tee -a dist-linux/build.log || true
 
       - name: Upload Linux artifact
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: bloodynotes-linux-amd64
           path: |
             dist-linux/bloodynotes
             dist-linux/*.deb
+            dist-linux/build.log
           if-no-files-found: warn
