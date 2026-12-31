@@ -15,22 +15,11 @@ fi
 blood --version
 
 echo "==> Building $APP for Linux ($ARCH)"
-cd "$ROOT/$APP"
-blood build --release
-
-BIN="$ROOT/$APP/target/release/$APP"
-if [ ! -f "$BIN" ]; then
-  BIN="$(find "$ROOT/$APP/target" -maxdepth 3 -type f -name "$APP" -executable 2>/dev/null | head -n 1 || true)"
-fi
-if [ -z "${BIN:-}" ] || [ ! -f "$BIN" ]; then
-  echo "error: built binary not found under $APP/target" >&2
-  exit 1
-fi
-
 mkdir -p "$OUT_DIR"
-cp "$BIN" "$OUT_DIR/$APP"
+cd "$ROOT/$APP"
+blood build "$APP.main" --release -o "$OUT_DIR/$APP"
 chmod +x "$OUT_DIR/$APP"
-echo "==> Copied binary: $OUT_DIR/$APP"
+echo "==> Built binary: $OUT_DIR/$APP"
 
 if command -v dpkg-deb >/dev/null 2>&1; then
   PKG_ROOT="$OUT_DIR/pkg_${APP}_${VERSION}_${ARCH}"
