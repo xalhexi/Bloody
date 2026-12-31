@@ -17,10 +17,21 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            build-essential clang pkg-config curl ca-certificates tar xz-utils \
+            build-essential clang pkg-config curl ca-certificates tar xz-utils unzip \
             libfreetype-dev libharfbuzz-dev libfontconfig1-dev \
             libwayland-dev libxkbcommon-dev libxcb1-dev libxcb-randr0-dev \
             libdbus-1-dev libvulkan-dev zenity
+
+      - name: Install wgpu-native v29.0.1.1
+        run: |
+          mkdir -p /tmp/wgpu
+          curl -fsSL "https://github.com/gfx-rs/wgpu-native/releases/download/v29.0.1.1/wgpu-linux-x86_64-release.zip" -o /tmp/wgpu.zip
+          unzip -q /tmp/wgpu.zip -d /tmp/wgpu
+          sudo mkdir -p /usr/local/include/webgpu /usr/local/lib
+          sudo cp /tmp/wgpu/include/webgpu/*.h /usr/local/include/webgpu/
+          sudo cp /tmp/wgpu/lib/libwgpu_native.so /usr/local/lib/
+          sudo ldconfig
+          ls -la /usr/local/include/webgpu/ /usr/local/lib/libwgpu_native.so
 
       - name: Syntax-check linux/notes.c
         run: |
@@ -35,10 +46,13 @@ jobs:
           echo "$HOME/.blood/default" >> "$GITHUB_PATH"
           "$HOME/.blood/default/blood" --version
 
-      - name: Build Bloodynotes & .deb package
+      - name: Build Bloodynotes & .deb package (with wgpu-native v29)
         run: |
+          printf '#!/bin/sh\nexec clang -DUI_LINUX_HAS_WGPU=1 -I/usr/local/include -L/usr/local/lib -Wl,-rpath,/usr/local/lib "$@"\n' > /tmp/wgpu-clang
+          chmod +x /tmp/wgpu-clang
           chmod +x build-linux.sh
-          ./build-linux.sh
+          BLOOD_CC=/tmp/wgpu-clang ./build-linux.sh
+          ldd dist-linux/bloodynotes | grep -E "wgpu|vulkan|wayland|xcb|freetype|harfbuzz" || true
 
       - name: Upload Linux artifact
         uses: actions/upload-artifact@v4

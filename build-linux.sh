@@ -3,7 +3,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 APP="bloodynotes"
-VERSION="0.1.1"
+VERSION="0.1.2"
 ARCH="$(dpkg --print-architecture 2>/dev/null || uname -m)"
 OUT_DIR="$ROOT/dist-linux"
 
@@ -26,10 +26,22 @@ if command -v dpkg-deb >/dev/null 2>&1; then
   rm -rf "$PKG_ROOT"
   mkdir -p "$PKG_ROOT/DEBIAN" \
            "$PKG_ROOT/usr/local/bin" \
+           "$PKG_ROOT/usr/local/lib" \
            "$PKG_ROOT/usr/share/applications"
 
   cp "$OUT_DIR/$APP" "$PKG_ROOT/usr/local/bin/$APP"
   chmod 0755 "$PKG_ROOT/usr/local/bin/$APP"
+
+  if [ -f "/usr/local/lib/libwgpu_native.so" ]; then
+    cp /usr/local/lib/libwgpu_native.so "$PKG_ROOT/usr/local/lib/"
+    chmod 0644 "$PKG_ROOT/usr/local/lib/libwgpu_native.so"
+    cat > "$PKG_ROOT/DEBIAN/postinst" <<'POSTINST'
+#!/bin/sh
+set -e
+ldconfig || true
+POSTINST
+    chmod 0755 "$PKG_ROOT/DEBIAN/postinst"
+  fi
 
   cat > "$PKG_ROOT/DEBIAN/control" <<EOF
 Package: bloodynotes
