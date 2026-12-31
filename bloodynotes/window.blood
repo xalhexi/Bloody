@@ -103,26 +103,22 @@ fn register_font(mut sh: ui.Window, n: u64) -> bool needs { ui.WindowHost, std.s
         }
         return ok
     }
-    let linux_paths = [
-        "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf",
-        "/usr/share/fonts/truetype/liberation/LiberationMono-Regular.ttf",
-        "/usr/share/fonts/truetype/ubuntu/UbuntuMono-R.ttf",
-        "/usr/share/fonts/truetype/noto/NotoSansMono-Regular.ttf",
+    let families = [
+        "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf|/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf|/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Oblique.ttf|/usr/share/fonts/truetype/dejavu/DejaVuSansMono-BoldOblique.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationMono-Regular.ttf|/usr/share/fonts/truetype/liberation/LiberationMono-Bold.ttf|/usr/share/fonts/truetype/liberation/LiberationMono-Italic.ttf|/usr/share/fonts/truetype/liberation/LiberationMono-BoldItalic.ttf",
+        "/usr/share/fonts/truetype/ubuntu/UbuntuMono-R.ttf|/usr/share/fonts/truetype/ubuntu/UbuntuMono-B.ttf|/usr/share/fonts/truetype/ubuntu/UbuntuMono-RI.ttf|/usr/share/fonts/truetype/ubuntu/UbuntuMono-BI.ttf",
+        "/usr/share/fonts/truetype/noto/NotoSansMono-Regular.ttf|/usr/share/fonts/truetype/noto/NotoSansMono-Bold.ttf|/usr/share/fonts/truetype/noto/NotoSansMono-Regular.ttf|/usr/share/fonts/truetype/noto/NotoSansMono-Bold.ttf",
     ]
-    let chosen = ""
-    for p in linux_paths {
-        if sh.font(ui.FACE_USER, p, 0) {
-            chosen = p
-            break
+    for fam in families {
+        let face: u8 = ui.FACE_USER
+        let ok = true
+        let any = false
+        for path in fam.split("|") {
+            let weight: u8 = if face == ui.FACE_USER + 1 || face == ui.FACE_USER + 3 { 3 } else { 0 }
+            if sh.font(face, path, weight) { any = true } else { ok = false }
+            face += 1
         }
+        if any { return ok }
     }
-    if chosen.is_empty() { return false }
-    let ok = true
-    let face: u8 = ui.FACE_USER + 1
-    while face <= ui.FACE_USER + 3 {
-        let weight: u8 = if face == ui.FACE_USER + 1 || face == ui.FACE_USER + 3 { 3 } else { 0 }
-        if !sh.font(face, chosen, weight) { ok = false }
-        face += 1
-    }
-    ok
+    false
 }

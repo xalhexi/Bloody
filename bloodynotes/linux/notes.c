@@ -1357,18 +1357,31 @@ uint32_t blood_bn_dialog(uint32_t save, const uint8_t *name, size_t len) {
 uint32_t blood_bn_ask(const uint8_t *text, size_t len) {
     char *msg = dup_bytes(text, len);
     if (!msg) return 0;
+    int pfd[2];
+    if (pipe(pfd) != 0) { free(msg); return 0; }
     pid_t pid = fork();
     if (pid == 0) {
+        close(pfd[0]);
+        dup2(pfd[1], STDOUT_FILENO);
+        close(pfd[1]);
         execlp("zenity", "zenity", "--question", "--title=Bloodynotes",
                "--text", msg, "--ok-label=Save", "--cancel-label=Cancel",
                "--extra-button=Don't Save", (char *)NULL);
         _exit(127);
     }
+    close(pfd[1]);
     free(msg);
-    if (pid < 0) return 0;
+    if (pid < 0) { close(pfd[0]); return 0; }
+    char buf[128] = { 0 };
+    ssize_t got = read(pfd[0], buf, sizeof buf - 1);
+    close(pfd[0]);
+    if (got > 0) buf[got] = '\0';
     int status = 0;
     waitpid(pid, &status, 0);
-    if (WIFEXITED(status) && WEXITSTATUS(status) == 0) return 1;
+    if (!WIFEXITED(status)) return 0;
+    int code = WEXITSTATUS(status);
+    if (code == 0 && got <= 0) return 1;
+    if (strstr(buf, "Don't Save") != NULL) return 2;
     return 0;
 }
 

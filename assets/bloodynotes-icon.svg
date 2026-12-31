@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="tileBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#190B0D"/>
+      <stop offset="100%" stop-color="#120809"/>
+    </linearGradient>
+    <linearGradient id="tileEdge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F0525B" stop-opacity="0.45"/>
+      <stop offset="50%" stop-color="#7A1F29" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#7A1F29" stop-opacity="0.18"/>
+    </linearGradient>
+    <linearGradient id="pageGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F4E9E7"/>
+      <stop offset="100%" stop-color="#E2D0CE"/>
+    </linearGradient>
+    <linearGradient id="dropGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F0525B"/>
+      <stop offset="100%" stop-color="#9E1B28"/>
+    </linearGradient>
+  </defs>
+  <!-- Rounded-square obsidian tile (transparent outside) -->
+  <rect x="32" y="32" width="960" height="960" rx="220" fill="url(#tileBg)"/>
+  <rect x="35" y="35" width="954" height="954" rx="217" fill="none" stroke="url(#tileEdge)" stroke-width="6"/>
+
+  <!-- Minimalist off-white notepad page with top-right dog-ear fold -->
+  <path d="M256 236 C256 205 281 180 312 180 H584 L728 324 V788 C728 819 703 844 672 844 H312 C281 844 256 819 256 788 Z" fill="url(#pageGrad)"/>
+  <path d="M584 180 V284 C584 306 602 324 624 324 H728 Z" fill="#C9A8A8"/>
+
+  <!-- Crisp dark-obsidian note lines -->
+  <rect x="332" y="384" width="280" height="44" rx="22" fill="#190B0D"/>
+  <rect x="332" y="476" width="280" height="44" rx="22" fill="#7A1F29"/>
+  <rect x="332" y="568" width="188" height="44" rx="22" fill="#7A1F29"/>
+
+  <!-- Bold crimson blood-drop seal overlapping bottom-right -->
+  <path d="M724 470 C724 470 842 612 842 694 C842 759 789 812 724 812 C659 812 606 759 606 694 C606 612 724 470 724 470 Z" fill="url(#dropGrad)" stroke="#120809" stroke-width="20" stroke-linejoin="round"/>
+</svg>

@@ -44,12 +44,27 @@ Description: Fast native notepad written in Blood (Zorin / Ubuntu / Debian)
 Recommends: zenity, wl-clipboard | xclip, fonts-dejavu-core
 EOF
 
-  cat > "$PKG_ROOT/usr/share/applications/bloodynotes.desktop" <<'EOF'
+  ICON_SRC="$ROOT/assets/bloodynotes-icon.png"
+  ICON_256="$ROOT/assets/bloodynotes-icon-256.png"
+  if [ -f "$ICON_SRC" ]; then
+    mkdir -p "$PKG_ROOT/usr/share/icons/hicolor/512x512/apps"
+    cp "$ICON_SRC" "$PKG_ROOT/usr/share/icons/hicolor/512x512/apps/$APP.png"
+    ICON_LINE="Icon=$APP"
+  else
+    ICON_LINE=""
+  fi
+  if [ -f "$ICON_256" ]; then
+    mkdir -p "$PKG_ROOT/usr/share/icons/hicolor/256x256/apps"
+    cp "$ICON_256" "$PKG_ROOT/usr/share/icons/hicolor/256x256/apps/$APP.png"
+  fi
+
+  cat > "$PKG_ROOT/usr/share/applications/bloodynotes.desktop" <<EOF
 [Desktop Entry]
 Type=Application
 Name=Bloodynotes
 Comment=Fast native notepad written in Blood
 Exec=/usr/local/bin/bloodynotes %F
+${ICON_LINE}
 Terminal=false
 Categories=Utility;TextEditor;
 MimeType=text/plain;application/rtf;
